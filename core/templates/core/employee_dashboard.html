@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+{% block title %}Employee Dashboard{% endblock %}
+
+{% block content %}
+<h1>Welcome, {{ request.user.username|title }} 👋</h1>
+
+<div style="margin-top: 40px;">
+    <h3>Your Tasks</h3>
+    <p>Use the POS System to process sales and manage inventory as needed.</p>
+    
+    <div style="margin-top: 30px;">
+        <a href="{% url 'pos' %}" class="btn btn-primary" style="font-size: 18px; padding: 15px 30px;">Start POS System</a>
+        <a href="{% url 'inventory' %}" class="btn btn-secondary" style="font-size: 18px; padding: 15px 30px;">View Inventory</a>
+    </div>
+</div>
+{% endblock %}

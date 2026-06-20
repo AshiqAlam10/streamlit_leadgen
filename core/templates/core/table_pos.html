@@ -1,0 +1,796 @@
+{% extends 'core/base.html' %}
+{% block title %}Table {{ table.number }} POS{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #667eea;
+        --primary-dark: #764ba2;
+        --success: #28a745;
+        --danger: #dc3545;
+        --secondary: #6c757d;
+        --light: #f8f9fa;
+        --border: #e0e0e0;
+        --text-muted: #666;
+        --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        --shadow-hover: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .pos-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .pos-header h1 { margin: 0; font-size: 24px; }
+    .table-status { font-size: 14px; opacity: 0.9; }
+    .user-actions { display: flex; gap: 10px; align-items: center; }
+
+    .pos-container {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 20px;
+        height: calc(100vh - 200px);
+    }
+
+    .card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+    }
+
+    .products-section { 
+        overflow-y: auto; 
+    }
+
+    .order-section {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .search-box {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+
+    .category-filter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .category-btn, .qty-btn {
+        padding: 8px 16px;
+        border: 2px solid var(--border);
+        background: white;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+
+    .qty-btn { border-radius: 4px; padding: 6px 10px; font-weight: bold; }
+
+    .category-btn.active, .category-btn:hover, .qty-btn:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .qty-btn:hover { background: #e9ecef; color: inherit; border-color: var(--border); }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 15px;
+    }
+
+    .product-card {
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .product-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-hover);
+        border-color: var(--primary);
+    }
+
+    .product-card.out-of-stock {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .product-image {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        color: white;
+        background: linear-gradient(135deg, #667eea8f 0%, #764ba29a 100%);
+    }
+
+    .product-name { font-weight: bold; margin: 10px 0 5px; }
+    .product-price { color: var(--primary); font-weight: bold; font-size: 16px; margin: 5px 0; }
+    .product-stock { font-size: 12px; margin-top: 5px; }
+
+    .stock-out { color: #d32f2f; font-weight: bold; }
+    .stock-low { color: #f57c00; font-weight: bold; }
+    .stock-good { color: #388e3c; }
+
+    .order-header, .order-total {
+        background: var(--light);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+    }
+
+    .order-header { margin-bottom: 20px; }
+
+    .order-items {
+        flex: 1;
+        overflow-y: auto;
+        margin-bottom: 20px;
+    }
+
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .item-info { flex: 1; }
+    .item-name { font-weight: bold; font-size: 14px; }
+    .item-variant { font-size: 12px; color: var(--text-muted); }
+
+    .item-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .qty-control {
+        display: flex;
+        align-items: center;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+    }
+
+    .qty-display {
+        padding: 6px 12px;
+        min-width: 40px;
+        text-align: center;
+    }
+
+    .remove-item {
+        background: var(--danger);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 4px 8px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .total-row.final {
+        font-weight: bold;
+        font-size: 18px;
+        border-top: 2px solid #ddd;
+        padding-top: 8px;
+        margin-top: 8px;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+        display: inline-block;
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-secondary { background: var(--secondary); color: white; }
+
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-hover);
+        text-decoration: none;
+        color: white;
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .order-actions { display: flex; gap: 10px; }
+
+    .empty-order {
+        text-align: center;
+        color: var(--text-muted);
+        padding: 40px 20px;
+    }
+
+    .empty-order-icon { font-size: 48px; margin-bottom: 15px; }
+
+    .out-of-stock-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+    }
+
+    .out-of-stock-badge {
+        background: var(--danger);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        color: white;
+        padding: 16px 20px;
+        border-radius: 8px;
+        box-shadow: var(--shadow-hover);
+        z-index: 1000;
+        font-weight: bold;
+    }
+
+    .notification.success { background: var(--success); }
+    .notification.error { background: var(--danger); }
+
+    .product-img { width: 100%; height: 60px; object-fit: cover; border-radius: 8px; }
+    .product-placeholder { height: 60px; background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+
+
+    /* Customer modal for details at table order */
+        .modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+    
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .modal-content {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        width: 90%;
+        max-width: 500px;
+    }
+    
+    .modal-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: bold;
+        color: #555;
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+    }
+    
+    .modal-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+    }
+    
+    .btn-primary, .btn-secondary {
+        padding: 0.75rem 2rem;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+    
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+    
+    .btn-secondary:hover {
+        background-color: #545b62;
+    }
+    
+    .pos-disabled {
+        pointer-events: none;
+        opacity: 0.5;
+    }
+
+</style>
+
+<div class="pos-header">
+    <div class="table-info">
+        <h1>🍽️ Table {{ table.number }} POS</h1>
+        <div class="table-status">
+            Capacity: {{ table.capacity }} | 
+        </div>
+    </div>
+    <div class="user-actions">
+        <span class="user-tag">👤 {{ request.user.username|title }}</span>
+        <a href="{% if user_type == 'admin' %}{% url 'admin_dashboard' %}{% else %}{% url 'employee_dashboard' %}{% endif %}" class="btn btn-secondary">← Dashboard</a>
+        <a href="{% url 'tables_list' %}" class="btn btn-primary">← All Tables</a>
+    </div>
+</div>
+
+<!-- -------------------------------------------------------------------------------- -->
+<!-- Customer Info Modal -->
+<div id="customerModal" class="modal {% if show_customer_modal %}show{% endif %}">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Customer Information - Table {{ table.number }}</h2>
+        </div>
+        <form id="customerForm">
+            <div class="form-group">
+                <label for="customer_name">Customer Name *</label>
+                <input type="text" id="customer_name" name="customer_name" required 
+                       placeholder="Enter customer name" value="{{ order.customer_name|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="customer_phone">Phone Number (Optional)</label>
+                <input type="tel" id="customer_phone" name="customer_phone" 
+                       placeholder="Enter phone number" value="{{ order.customer_phone|default:'' }}">
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="skipCustomerInfo" class="btn-secondary">Skip</button>
+                <button type="submit" class="btn-primary">Continue to Order</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="pos-container {% if show_customer_modal %}pos-disabled{% endif %}">
+    <div class="products-section card">
+        <input type="text" class="search-box" placeholder="🔍 Search products..." id="searchProducts">
+        
+        <div class="category-filter">
+            <button class="category-btn active" onclick="filterByCategory('all')">All Items</button>
+            {% for category in categories %}
+                <button class="category-btn" onclick="filterByCategory('{{ category.name }}')">{{ category.name }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            {% for variant in variants %}
+            <div class="product-card {% if variant.stock < 1 %}out-of-stock{% endif %}" 
+                 data-category="{{ variant.product.category.name }}" 
+                 data-name="{{ variant.product.name|lower }}"
+                 {% if variant.stock > 0 %}onclick="addToOrder({{ variant.id }})"{% endif %}>
+                
+                <div class="product-image">
+                    {% if variant.product.image %}
+                        <img src="{{ variant.product.image.url }}" alt="{{ variant.product.name }}" class="product-img">
+                    {% else %}
+                        <div class="product-placeholder">{{ variant.product.category.name|first|upper }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="product-name">{{ variant.product.name }}</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">{{ variant.variant_name }}</div>
+                <div class="product-price">Rs. {{ variant.price }}</div>
+                <div class="product-stock">
+                    {% if variant.stock < 1 %}
+                        <span class="stock-out">Out of Stock</span>
+                    {% elif variant.stock < 5 %}
+                        <span class="stock-low">Only {{ variant.stock }} left</span>
+                    {% else %}
+                        <span class="stock-good">{{ variant.stock }} in stock</span>
+                    {% endif %}
+                </div>
+                
+                {% if variant.stock < 1 %}
+                    <div class="out-of-stock-overlay">
+                        <span class="out-of-stock-badge">OUT OF STOCK</span>
+                    </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);">
+                <div style="font-size: 48px; margin-bottom: 15px;">📦</div>
+                <p>No products available.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="order-section card">
+        <div class="order-header">
+            <strong>Table {{ table.number }} Order</strong><br>
+            <small>Cashier: {{ request.user.username|title }} | <span id="currentTime"></span></small>
+        </div>
+
+        <div class="order-items" id="orderItems">
+            {% if order.items.exists %}
+                {% for item in order.items.all %}
+                <div class="order-item" data-item-id="{{ item.id }}">
+                    <div class="item-info">
+                        <div class="item-name">{{ item.variant.product.name }}</div>
+                        <div class="item-variant">{{ item.variant.variant_name }} - Rs. {{ item.price }}</div>
+                    </div>
+                    <div class="item-controls">
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="updateQuantity('{{ item.id }}', -1)">-</button>
+                            <span class="qty-display">{{ item.quantity }}</span>
+                            <button class="qty-btn" onclick="updateQuantity('{{ item.id }}', 1)">+</button>
+                        </div>
+                        <div style="margin-left: 10px; font-weight: bold;">Rs. {{ item.get_total|floatformat:2 }}</div>
+                        <button class="remove-item" onclick="removeItem('{{ item.id }}')" title="Remove">×</button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-order">
+                    <div class="empty-order-icon">🍽️</div>
+                    <p>No items in order<br>Add products to start</p>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if order.items.exists %}
+        <div class="order-total">
+            <div class="total-row final">
+                <span>Total:</span>
+                <span>Rs. {{ order.get_total|floatformat:2 }}</span>
+            </div>
+        </div>
+        {% endif %}
+
+
+        <div class="order-actions">
+            <form method="post" action="{% url 'complete_table_order' table.id %}" style="flex: 1;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success" style="width: 100%;" 
+                        onclick="return confirm('Complete order for Table {{ table.number }}?')">
+                    ✅ Complete Order
+                </button>
+            </form>
+            <form method="post" action="{% url 'cancel_table_order' table.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger" 
+                        onclick="return confirm('Cancel order for Table {{ table.number }}? This will restore stock.')">
+                    ❌
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Django Variables for JavaScript -->
+<script id="django-data" type="application/json">
+{
+    "checkoutUrl": "{% url 'table_checkout' table.id %}",
+    "csrfToken": "{{ csrf_token }}",
+    "messages": [
+        {% if messages %}
+            {% for message in messages %}
+                {"text": "{{ message|escapejs }}", "tags": "{{ message.tags|escapejs }}"}{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        {% endif %}
+    ]
+}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('customerModal');
+    const form = document.getElementById('customerForm');
+    const skipBtn = document.getElementById('skipCustomerInfo');
+    const posContainer = document.querySelector('.pos-container');
+    
+    // Handle customer form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(form);
+        const data = {
+            customer_name: formData.get('customer_name'),
+            customer_phone: formData.get('customer_phone')
+        };
+        
+        fetch(`{% url 'update_customer_info' table.id %}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                closeModal();
+            } else {
+                alert(data.error || 'Error saving customer information');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error saving customer information');
+        });
+    });
+    
+    // Handle skip button
+    skipBtn.addEventListener('click', function() {
+        const data = {
+            customer_name: 'Walk-in Customer',
+            customer_phone: ''
+        };
+        
+        fetch(`{% url 'update_customer_info' table.id %}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                closeModal();
+            }
+        });
+    });
+    
+    function closeModal() {
+        modal.classList.remove('show');
+        posContainer.classList.remove('pos-disabled');
+        
+        // Update customer info display
+        const customerInfo = document.querySelector('.customer-info');
+        const customerName = document.getElementById('customer_name').value || 'Walk-in Customer';
+        if (customerInfo) {
+            customerInfo.textContent = `Customer: ${customerName}`;
+        } else {
+            const userActions = document.querySelector('.user-actions');
+            const span = document.createElement('span');
+            span.className = 'customer-info';
+            span.textContent = `Customer: ${customerName}`;
+            userActions.appendChild(span);
+        }
+    }
+    
+    // Add to order functionality
+    document.querySelectorAll('.add-to-order').forEach(button => {
+        button.addEventListener('click', function() {
+            const variantId = this.dataset.variantId;
+            
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `{% url 'table_checkout' table.id %}`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = 'csrfmiddlewaretoken';
+            csrfToken.value = '{{ csrf_token }}';
+            
+            const variantInput = document.createElement('input');
+            variantInput.type = 'hidden';
+            variantInput.name = 'variant_id';
+            variantInput.value = variantId;
+            
+            form.appendChild(csrfToken);
+            form.appendChild(variantInput);
+            document.body.appendChild(form);
+            form.submit();
+        });
+    });
+    
+    // Remove item functionality
+    document.querySelectorAll('.remove-item').forEach(button => {
+        button.addEventListener('click', function() {
+            const itemId = this.dataset.itemId;
+            
+            fetch(`{% url 'remove_order_item' 0 %}`.replace('0', itemId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        });
+    });
+});
+
+// Get Django data
+const djangoData = JSON.parse(document.getElementById('django-data').textContent);
+
+// Utility functions
+const getEl = (id) => document.getElementById(id);
+const $ = (selector) => document.querySelectorAll(selector);
+const updateTime = () => $('currentTime').textContent = new Date().toLocaleTimeString();
+const showNotification = (message, type = 'success') => {
+    const div = document.createElement('div');
+    div.className = `notification ${type}`;
+    div.innerHTML = `${type === 'success' ? '✅' : '❌'} ${message}`;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 3000);
+};
+
+// Initialize
+updateTime();
+setInterval(updateTime, 1000);
+
+// Show Django messages on load
+djangoData.messages.forEach(msg => {
+    showNotification(msg.text, msg.tags);
+});
+
+// Add to order
+function addToOrder(variantId) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = djangoData.checkoutUrl;
+    
+    form.innerHTML = `
+        <input type="hidden" name="csrfmiddlewaretoken" value="${djangoData.csrfToken}">
+        <input type="hidden" name="variant_id" value="${variantId}">
+    `;
+    
+    document.body.appendChild(form);
+    form.submit();
+    
+    // Visual feedback
+    const card = event.target.closest('.product-card');
+    if (card) {
+        card.style.transform = 'scale(0.95)';
+        card.style.borderColor = '#4caf50';
+        setTimeout(() => {
+            card.style.transform = '';
+            card.style.borderColor = '';
+        }, 200);
+    }
+}
+
+// API call helper
+const apiCall = async (url, data = {}) => {
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': djangoData.csrfToken
+            },
+            body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (result.success) {
+            location.reload();
+        } else {
+            showNotification(result.error || 'An error occurred', 'error');
+        }
+    } catch (error) {
+        showNotification('Network error occurred', 'error');
+    }
+};
+
+// Update quantity
+const updateQuantity = (itemId, change) => {
+    apiCall(`/table-order-item/${itemId}/update/`, { change });
+};
+
+// Remove item
+const removeItem = (itemId) => {
+    if (confirm('Remove this item from order?')) {
+        apiCall(`/table-order-item/${itemId}/remove/`);
+    }
+};
+
+// Filter by category
+function filterByCategory(category) {
+    $('.category-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    $('.product-card').forEach(card => {
+        card.style.display = (category === 'all' || card.dataset.category === category) ? 'block' : 'none';
+    });
+}
+
+// Search functionality
+$('searchProducts').addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase();
+    $('.product-card').forEach(card => {
+        const name = card.dataset.name;
+        const variant = card.querySelector('div:nth-child(2) div:nth-child(2)')?.textContent.toLowerCase() || '';
+        card.style.display = (name.includes(term) || variant.includes(term)) ? 'block' : 'none';
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Tables
+
+
+{% endblock %}
+
+{% block content %}
+<style>
+    .tables-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr); /* exactly 4 per row */
+        gap: 20px;
+    }
+
+    .table-card {
+        background: rgb(255, 255, 255);
+        border-radius: 16px;
+        padding: 30px 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        text-align: center;
+        position: relative;
+        transition: transform 0.3s ease;
+        font-size: 18px;
+        min-height: 160px;
+        cursor: pointer;
+        display: block;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .table-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        background-color: #9bd4a9;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .table-number {
+        font-weight: bold;
+        font-size: 18px;
+        margin-bottom: 6px;
+        color: #000;
+    }
+
+    .table-capacity {
+        font-size: 14px;
+        color: #000000;
+        margin-bottom: 10px;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        color: white;
+        display: inline-block;
+        margin-top: 10px;
+    }
+
+    .status-available {
+        background: #ffc107;
+        color: #000;
+    }
+
+    .status-reserved {
+        background: #28a745;
+        color: white;
+    }
+
+    .status-dinein {
+        background: #007bff;
+        color: white;
+    }
+
+    .status-unavailable {
+        background: #dc3545;
+        color: white;
+    }
+
+    .status-active-order {
+        background: #ff6b35;
+        color: white;
+    }
+
+    .order-info {
+        font-size: 12px;
+        margin-top: 8px;
+        color: #666;
+    }
+
+    .table-actions {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 15px;
+        position: relative;
+        z-index: 10;
+    }
+
+    .btn-table {
+        padding: 10px 18px;
+        font-size: 15px;
+        font-weight: bold;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btn-table:hover {
+        transform: scale(1.05);
+        text-decoration: none;
+    }
+
+    .btn-edit {
+        background-color: #ffc107;
+        color: black;
+    }
+
+    .btn-delete {
+        background-color: #dc3545;
+        color: white;
+    }
+</style>
+
+<div class="pos-header">
+    <h1>Tables</h1>
+    <div class="user-actions">
+        <a href="{% url 'add_table' %}" class="btn btn-success">Add Table</a>
+    </div>
+</div>
+
+<br>
+
+<div class="tables-grid">
+
+{% for table in tables %}
+    <div class="table-card-wrapper">
+        <div class="table-card" data-url="{% url 'table_pos' table.id %}">
+            <div class="table-number">Table {{ table.number }}</div>
+            <div class="table-capacity">Capacity: {{ table.capacity }}</div>
+
+            {% with status=table.current_status %}
+                {% if table.has_active_order %}
+                    <div class="status-badge status-active-order">Active Order</div>
+                    <div class="order-info">
+                        Order #{{ table.get_active_order.id }}<br>
+                        Rs. {{ table.get_active_order.get_total|floatformat:2 }}
+                    </div>
+                {% elif status == 'dine_in' %}
+                    <div class="status-badge status-dinein">Dine In</div>
+                    <!-- Bill and Clear buttons for dine_in tables -->
+                    <!-- Replace your clear button with this form -->
+                    <div class="table-dining-actions" onclick="event.stopPropagation()">
+                        <a href="{% url 'table_bill' table.id %}" class="btn btn-warning">📄 Bill</a>
+                        <form method="post" action="{% url 'clear_table' table.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" 
+                                    onclick="return confirm('Clear table? Customer has left?')">✅ Clear</button>
+                        </form>
+                    </div>
+                {% elif status == 'reserved' %}
+                    <div class="status-badge status-reserved">Reserved</div>
+                {% elif status == 'not_available' %}
+                    <div class="status-badge status-unavailable">Not Available</div>
+                {% else %}
+                    <div class="status-badge status-available">Available</div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Admin actions -->
+            <div class="table-actions" onclick="event.stopPropagation()">
+                <a href="{% url 'edit_table' table.id %}" class="btn-table btn-edit">Edit</a>
+                <a href="{% url 'delete_table' table.id %}" class="btn-table btn-delete" 
+                   onclick="return confirm('Delete this table?')">Delete</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center;">
+            <p>No tables found. <a href="{% url 'add_table' %}">Add one now</a>.</p>
+        </div>
+    {% endfor %}
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add click handlers to table cards
+    document.querySelectorAll('.table-card').forEach(function(card) {
+        card.addEventListener('click', function() {
+            const url = this.getAttribute('data-url');
+            if (url) {
+                window.location.href = url;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

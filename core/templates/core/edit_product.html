@@ -1,0 +1,117 @@
+{% extends 'core/base.html' %}
+{% block title %}Edit Product{% endblock %}
+
+{% block sidebar_extra %}
+<a href="{% url 'inventory' %}">← Back to Inventory</a>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1>Edit Product - {{ product.name }}</h1>
+    <div>
+        <a href="{% url 'inventory' %}" class="btn btn-secondary">← Back to Inventory</a>
+        {% if user_type == 'admin' %}
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">← Dashboard</a>
+        {% else %}
+            <a href="{% url 'employee_dashboard' %}" class="btn btn-secondary">← Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" style="max-width: 500px;">
+    {% csrf_token %}
+    <div class="form-group">
+        <label for="name">Product Name:</label>
+        <input type="text" id="name" name="name" value="{{ product.name }}" required>
+    </div>
+
+    <div class="form-group">
+        <label for="category">Category:</label>
+        <select id="category" name="category" required>
+            <option value="">Select a category</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if product.category.id == cat.id %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <h3>Variants</h3>
+    {% if product.variants.all.exists %}
+        {% for variant in product.variants.all %}
+            <div class="variant-row" style="display: grid; grid-template-columns: 2fr 1fr 1fr 0.5fr; gap: 10px; background-color: #f0f0f5; padding: 10px; margin-bottom: 10px; border-radius: 8px;">
+                <div>
+                    <label>Variant Name</label>
+                    <input type="text" name="variant_name_{{ variant.id }}" value="{{ variant.variant_name }}" class="form-control" required>
+                </div>
+                <div>
+                    <label>Price (Rs.)</label>
+                    <input type="number" name="variant_price_{{ variant.id }}" step="0.01" min="0" value="{{ variant.price }}" class="form-control" required>
+                </div>
+                <div>
+                    <label>Stock</label>
+                    <input type="number" name="variant_stock_{{ variant.id }}" min="0" value="{{ variant.stock }}" class="form-control" required>
+                </div>
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <label style="font-size: 0.9em;">Remove?</label>
+                    <input type="checkbox" name="remove_variant_{{ variant.id }}" style="margin-top: 4px;">
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No variants available for this product.</p>
+    {% endif %}
+    <h4>Add New Variants</h4>
+    <div id="new-variant-container"></div>
+    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addVariantRow()">➕ Add More Variants</button>
+
+    <script>
+        let variantCount = 0;
+
+        function addVariantRow() {
+            variantCount++;
+            const container = document.getElementById("new-variant-container");
+
+            const row = document.createElement("div");
+            row.className = "variant-row";
+            row.style = "display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; background-color: #e6f2ff; padding: 10px; margin-bottom: 10px; border-radius: 8px;";
+
+            row.innerHTML = `
+                <div>
+                    <label>Variant Name</label>
+                    <input type="text" name="new_variant_name_${variantCount}" class="form-control" required>
+                </div>
+                <div>
+                    <label>Price (Rs.)</label>
+                    <input type="number" name="new_variant_price_${variantCount}" step="0.01" min="0" class="form-control" required>
+                </div>
+                <div>
+                    <label>Stock</label>
+                    <input type="number" name="new_variant_stock_${variantCount}" min="0" class="form-control" required>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+    </script>
+
+
+    <div class="form-group">
+        <label>Current Image:</label><br>
+        {% if product.image %}
+            <img src="{{ product.image.url }}" width="100" height="100" style="object-fit:cover;">
+        {% else %}
+            <p>No image uploaded.</p>
+        {% endif %}
+    </div>
+
+    <div class="form-group">
+        <label for="image">Change Image (optional):</label>
+        <input type="file" id="image" name="image" accept="image/*">
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update Product</button>
+    <a href="{% url 'inventory' %}" class="btn btn-secondary">Cancel</a>
+</form>
+
+{% endblock %}

@@ -1,0 +1,340 @@
+{% extends 'core/base.html' %}
+{% block title %}POS System{% endblock %}
+
+{% block content %}
+<style>
+    .pos-container { display: grid; grid-template-columns: 1fr 400px; gap: 20px; height: calc(100vh - 120px); overflow: hidden; }
+    .products-section { background: rgba(206, 219, 231, 0.808); border-radius: 8px; padding: 20px; overflow-y: auto; }
+    .cart-section { background: white; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; max-height: 100%; }
+    
+    .pos-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #f0f0f0; }
+    .user-actions { display: flex; align-items: center; gap: 15px; }
+    .user-tag { background: #6fc78a; padding: 8px 16px; border-radius: 20px; color: #fdfdfd; font-weight: 500; }
+    .discard-cart-btn { background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 500; transition: all 0.3s; }
+    .discard-cart-btn:hover { background: #c82333; transform: translateY(-1px); }
+    .discard-cart-btn:disabled { background: #6c757d; cursor: not-allowed; transform: none; }
+    
+    .search-box { width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 25px; font-size: 14px; margin-bottom: 20px; transition: border-color 0.3s; }
+    .search-box:focus { outline: none; border-color: #007bff; }
+    
+    .category-filter { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .category-btn { padding: 8px 16px; border: 2px solid #e0e0e0; background: white; border-radius: 20px; cursor: pointer; transition: all 0.3s; font-weight: 500; }
+    .category-btn:hover, .category-btn.active { background: #007bff; color: white; border-color: #007bff; }
+    
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+    .product-card { border-radius: 12px; cursor: pointer; background: white; text-align: center; position: relative; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s ease; border: 2px solid transparent; }
+    .product-card:hover {
+    border-color: #000000;
+    border-width: 2px; /* Increase the border thickness */
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); /* Increase spread and blur, and darken the shadow */
+    transform: translateY(-2px);
+    }    
+    .product-card.out-of-stock { opacity: 0.5; cursor: not-allowed; background: #f8f9fa; }
+    
+    .product-image { width: 80px; height: 80px; background: linear-gradient(135deg, #667eea8f 0%, #764ba29a 100%); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 30px; color: white; }
+    .product-name { font-weight: bold; margin-bottom: 8px; font-size: 14px; color: #333; }
+    .product-price { color: #007bff; font-weight: bold; font-size: 16px; margin-bottom: 5px; }
+    .product-stock { font-size: 12px; color: #000000; }
+    .product-stock.low { color: #dc3545; font-weight: bold; }
+    
+    .customer-info { background: #f8f9fa; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px; }
+    .cart-header { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #333; }
+    .cart-items { flex: 1; overflow-y: auto; margin-bottom: 20px; max-height: 300px; }
+    
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #f0f0f0; background: #f8f9fa; margin-bottom: 8px; border-radius: 8px; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-weight: 500; font-size: 14px; margin-bottom: 4px; }
+    .cart-item-price { color: #666; font-size: 12px; }
+    .cart-item-controls { display: flex; align-items: center; gap: 10px; }
+    
+    .qty-control { display: flex; align-items: center; gap: 8px; background: white; border-radius: 6px; padding: 4px; border: 1px solid #e0e0e0; }
+    .qty-btn { width: 30px; height: 30px; border: none; background: #f8f9fa; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.2s; }
+    .qty-btn:hover { background: #007bff; color: white; }
+    .qty-display { min-width: 30px; text-align: center; font-weight: bold; }
+    .remove-item { background: #dc3545; color: white; border: none; border-radius: 4px; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+    
+    .cart-total { border-top: 2px solid #f0f0f0; padding-top: 15px; margin-top: 15px; }
+    .total-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 16px; }
+    .total-row.final { font-size: 20px; font-weight: bold; color: #007bff; border-top: 1px solid #e0e0e0; padding-top: 10px; margin-top: 15px; }
+    
+    .checkout-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.3s; margin-top: 15px; }
+    .checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(40,167,69,0.3); }
+    .checkout-btn:disabled { background: #6c757d; cursor: not-allowed; transform: none; box-shadow: none; }
+    
+    .empty-cart { text-align: center; padding: 40px 20px; color: #666; }
+    .empty-cart-icon { font-size: 48px; margin-bottom: 15px; opacity: 0.5; }
+    
+    @media (max-width: 1200px) {
+        .pos-container { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+        .cart-section { max-height: 400px; }
+        .user-actions { flex-direction: column; gap: 10px; }
+    }
+</style>
+
+<div class="pos-header">
+    <h1>Point of Sale</h1>
+    <div class="user-actions">
+        <button class="discard-cart-btn" id="discardCartBtn" onclick="discardCart()" disabled>
+            🗑️ Discard Cart
+        </button>
+        <span class="user-tag">👤 {{ request.user.username|title }}</span>
+        {% if user_type == 'admin' %}
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-primary">← Back to Dashboard</a>
+        {% else %}
+            <a href="{% url 'employee_dashboard' %}" class="btn btn-secondary">← Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="pos-container">
+    <!-- Products Section -->
+    <div class="products-section">
+        <input type="text" class="search-box" placeholder="🔍 Search products..." id="searchProducts">
+        
+        <div class="category-filter">
+            <button class="category-btn active" onclick="filterByCategory('all')">All Items</button>
+            {% for category in categories %}
+                <button class="category-btn" onclick="filterByCategory('{{ category.name }}')">{{ category.name }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            {% for variant in variants %}
+            <div class="product-card" data-category="{{ variant.product.category.name }}" data-name="{{ variant.product.name|lower }}"
+                 {% if variant.stock > 0 %}onclick="addToCart({{ variant.id }}, '{{ variant.product.name }}', '{{ variant.variant_name }}', {{ variant.price }})"
+                 {% else %}style="opacity: 0.6; cursor: not-allowed;"{% endif %}>
+                
+                <div class="product-image">
+                    {% if variant.product.image %}
+                        <img src="{{ variant.product.image.url }}" alt="{{ variant.product.name }}" 
+                             style="width: 100%; height: 80px; object-fit: cover; border-radius: 8px;">
+                    {% else %}
+                        {{ variant.product.category.name|first|upper }}🛍️
+                    {% endif %}
+                </div>
+                
+                <div class="product-name">{{ variant.product.name }}</div>
+                <div style="font-size: 12px; color: #666; margin-bottom: 4px;">{{ variant.variant_name }}</div>
+                <div class="product-price">Rs. {{ variant.price }}</div>
+                <div class="product-stock {% if variant.stock < 5 %}low{% endif %}">
+                    {% if variant.stock < 1 %}
+                        <span style="color: #d32f2f; font-weight: bold;">Out of Stock</span>
+                    {% elif variant.stock < 5 %}
+                        <span style="color: #f57c00; font-weight: bold;">Only {{ variant.stock }} left</span>
+                    {% else %}
+                        <span style="color: #388e3c;">{{ variant.stock }} in stock</span>
+                    {% endif %}
+                </div>
+                
+                {% if variant.stock < 1 %}
+                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; border-radius: 12px;">
+                        <span style="background: #d32f2f; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">OUT OF STOCK</span>
+                    </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">
+                <div style="font-size: 48px; margin-bottom: 15px;">📦</div>
+                <p>No products available. <a href="{% url 'add_product' %}">Add some products</a> to get started.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Cart Section -->
+    <div class="cart-section">
+        <div class="customer-info">
+            <strong>Cashier:</strong> {{ request.user.username|title }}<br>
+            <strong>Date:</strong> <span id="currentDate"></span><br>
+            <strong>Time:</strong> <span id="currentTime"></span>
+        </div>
+
+        <div class="cart-header">🛒 Shopping Cart (<span id="cartCount">0</span> items)</div>
+        
+        <div class="cart-items" id="cartItems">
+            <div class="empty-cart">
+                <div class="empty-cart-icon">🛒</div>
+                <p>Your cart is empty<br>Add products to start a sale</p>
+            </div>
+        </div>
+
+        <div class="cart-total" id="cartTotal" style="display: none;">
+            <div class="total-row"><span>Subtotal:</span><span id="subtotal">Rs. 0.00</span></div>
+            <div class="total-row"><span>Tax (0%):</span><span>Rs. 0.00</span></div>
+            <div class="total-row final"><span>Total:</span><span id="finalTotal">Rs. 0.00</span></div>
+        </div>
+
+        <button class="checkout-btn" id="checkoutBtn" onclick="checkout()" disabled>💳 Complete Sale</button>
+    </div>
+</div>
+
+<script>
+let cart = {}, cartCount = 0, cartTotal = 0;
+
+function updateDateTime() {
+    const now = new Date();
+    document.getElementById('currentDate').textContent = now.toLocaleDateString();
+    document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+}
+
+updateDateTime();
+setInterval(updateDateTime, 1000);
+
+function addToCart(variantId, productName, variantName, price) {
+    cart[variantId] = cart[variantId] ? 
+        {...cart[variantId], quantity: cart[variantId].quantity + 1} : 
+        {name: productName, variant: variantName, price: parseFloat(price), quantity: 1};
+    
+    updateCartDisplay();
+    
+    const productCard = event.target.closest('.product-card');
+    if (productCard) {
+        productCard.style.transform = 'scale(0.95)';
+        productCard.style.borderColor = '#4caf50';
+        setTimeout(() => {
+            productCard.style.transform = '';
+            productCard.style.borderColor = '';
+        }, 200);
+    }
+}
+
+function updateCartDisplay() {
+    const cartItemsContainer = document.getElementById('cartItems');
+    const cartTotalElement = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const discardBtn = document.getElementById('discardCartBtn');
+    
+    cartCount = cartTotal = 0;
+    
+    for (let id in cart) {
+        cartCount += cart[id].quantity;
+        cartTotal += cart[id].price * cart[id].quantity;
+    }
+    
+    document.getElementById('cartCount').textContent = cartCount;
+    
+    if (cartCount === 0) {
+        cartItemsContainer.innerHTML = '<div class="empty-cart"><div class="empty-cart-icon">🛒</div><p>Your cart is empty<br>Add products to start a sale</p></div>';
+        cartTotalElement.style.display = 'none';
+        checkoutBtn.disabled = true;
+        discardBtn.disabled = true;
+    } else {
+        let cartHTML = '';
+        for (let id in cart) {
+            const item = cart[id];
+            cartHTML += `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name} - ${item.variant}</div>
+                        <div class="cart-item-price">Rs. ${item.price.toFixed(2)} each</div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="changeQuantity(${id}, -1)">-</button>
+                            <span class="qty-display">${item.quantity}</span>
+                            <button class="qty-btn" onclick="changeQuantity(${id}, 1)">+</button>
+                        </div>
+                        <div style="margin-left: 10px; font-weight: bold;">Rs. ${(item.price * item.quantity).toFixed(2)}</div>
+                        <button class="remove-item" onclick="removeFromCart(${id})" title="Remove item">×</button>
+                    </div>
+                </div>`;
+        }
+        
+        cartItemsContainer.innerHTML = cartHTML;
+        cartTotalElement.style.display = 'block';
+        checkoutBtn.disabled = false;
+        discardBtn.disabled = false;
+        
+        document.getElementById('subtotal').textContent = `Rs. ${cartTotal.toFixed(2)}`;
+        document.getElementById('finalTotal').textContent = `Rs. ${cartTotal.toFixed(2)}`;
+    }
+}
+
+function changeQuantity(variantId, change) {
+    if (cart[variantId]) {
+        cart[variantId].quantity += change;
+        if (cart[variantId].quantity <= 0) delete cart[variantId];
+        updateCartDisplay();
+    }
+}
+
+function removeFromCart(variantId) {
+    delete cart[variantId];
+    updateCartDisplay();
+}
+
+function discardCart() {
+    if (cartCount > 0 && confirm('Are you sure you want to discard the entire cart?')) {
+        cart = {};
+        updateCartDisplay();
+    }
+}
+
+function filterByCategory(category) {
+    document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    document.querySelectorAll('.product-card').forEach(product => {
+        product.style.display = (category === 'all' || product.dataset.category === category) ? 'block' : 'none';
+    });
+}
+
+document.getElementById('searchProducts').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    document.querySelectorAll('.product-card').forEach(product => {
+        const productName = product.dataset.name;
+        const variantName = product.querySelector('div:nth-child(2) div:nth-child(2)')?.textContent.toLowerCase() || '';
+        product.style.display = (productName.includes(searchTerm) || variantName.includes(searchTerm)) ? 'block' : 'none';
+    });
+});
+
+function checkout() {
+    if (cartCount === 0) {
+        alert('Cart is empty!');
+        return;
+    }
+    
+    if (confirm(`Complete sale for Rs. ${cartTotal.toFixed(2)}?`)) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{% url "checkout" %}';
+        
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = '{{ csrf_token }}';
+        form.appendChild(csrfInput);
+        
+        for (let id in cart) {
+            for (let i = 0; i < cart[id].quantity; i++) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'variant_id';
+                input.value = id;
+                form.appendChild(input);
+            }
+        }
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'success' %}
+            <script>
+                cart = {};
+                updateCartDisplay();
+                
+                const successMsg = document.createElement('div');
+                successMsg.innerHTML = `<div style="position: fixed; top: 20px; right: 20px; background: #4caf50; color: white; padding: 16px 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; font-weight: bold;">✅ {{ message }}</div>`;
+                document.body.appendChild(successMsg);
+                setTimeout(() => successMsg.remove(), 3000);
+            </script>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+{% endblock %}

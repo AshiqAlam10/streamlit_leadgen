@@ -1,0 +1,82 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Sales History</h3>
+    
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-3">
+            <label>Employee:</label>
+            <select name="employee" class="form-control">
+                <option value="">All</option>
+                {% for emp in employees %}
+                    <option value="{{ emp.id }}" {% if selected_employee == emp.id|stringformat:"s" %}selected{% endif %}>{{ emp.username }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label>Start Date:</label>
+            <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+        </div>
+        <div class="col-md-3">
+            <label>End Date:</label>
+            <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+        </div>
+        <div class="col-md-3 align-self-end">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+    </form>
+    <!-- Export Excel button -->
+    <a href="{% url 'export_sales_excel' %}?employee={{ selected_employee }}&start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-success mt-3">
+        Export Excel
+    </a>
+
+    <!-- Export PDf button -->
+    <a href="{% url 'export_sales_pdf' %}?employee={{ selected_employee }}&start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-danger mt-3 ms-2">
+    Export PDF
+    </a>
+    
+    <table class="table table-bordered table-striped mt-3">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Employee</th>
+                <th>Customer</th>
+                <th>Table</th>
+                <th>Phone</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Items</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+                <tr>
+                    <td>#{{ sale.id }}</td>
+                    <td>{{ sale.employee.username|default:"N/A" }}</td>
+                    <td>{{ sale.customer_name|default:"N/A" }}</td>
+                    <td>
+                        {% if sale.table_number %}
+                            Table {{ sale.table_number }}
+                        {% else %}
+                            Counter Sale
+                        {% endif %}
+                    </td>
+                    <td>{{ sale.customer_phone|default:"N/A" }}</td>
+                    <td>{{ sale.date|date:"Y-m-d H:i" }}</td>
+                    <td>Rs. {{ sale.total }}</td>
+                    <td>
+                        <ul class="list-unstyled">
+                            {% for item in sale.items.all %}
+                                <li>{{ item.variant }} - {{ item.quantity }} × Rs.{{ item.price }} = Rs.{{ item.get_total }}</li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" class="text-center">No sales found</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+{% block title %}Add Product{% endblock %}
+
+{% block sidebar_extra %}
+<a href="{% url 'inventory' %}">← Back to Inventory</a>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1>Add New Product</h1>
+    <div>
+        <a href="{% url 'inventory' %}" class="btn btn-secondary">← Back to Inventory</a>
+        {% if user_type == 'admin' %}
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">← Dashboard</a>
+        {% else %}
+            <a href="{% url 'employee_dashboard' %}" class="btn btn-secondary">← Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" style="max-width: 500px;">
+
+    {% csrf_token %}
+    <div class="form-group">
+        <label for="name">Product Name:</label>
+        <input type="text" id="name" name="name" required>
+    </div>
+    
+    <div class="form-group">
+        <label for="category">Category:</label>
+        <select id="category" name="category" required>
+            <option value="">-- Select Category --</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="price">Price (Rs.):</label>
+        <input type="number" id="price" name="price" step="0.01" min="0" required>
+    </div>
+
+    <div class="form-group">
+        <label for="stock">Stock Quantity:</label>
+        <input type="number" id="stock" name="stock" min="0" required>
+    </div>
+
+    <div class="form-group">
+        <label for="image">Product Image:</label>
+        <input type="file" id="image" name="image" accept="image/*">
+    </div>
+    <button type="submit" class="btn btn-success">Add Product</button>
+    <a href="{% url 'inventory' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
