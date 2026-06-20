@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+
+{% block content %}
+<style>
+    .signup-container {
+        max-width: 500px;
+        margin: 4rem auto;
+        padding: 2.5rem;
+        background: linear-gradient(135deg, #fff8dc, #ffe5b4);
+        border: 5px solid #000000;
+        border-radius: 12px;
+        box-shadow: 25 36px 20px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    .signup-container h2 {
+        margin-bottom: 1.5rem;
+        color: #771919;
+        font-size: 2rem;
+    }
+
+    .signup-container form {
+        text-align: left;
+    }
+
+    .signup-container input {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 1rem;
+        border-radius: 8px;
+        border: 1px solid #000000;
+        font-size: 1rem;
+    }
+
+    .signup-container button {
+        width: 100%;
+        padding: 10px;
+        background-color: #ffcc00bd;
+        border: none;
+        color: #000;
+        font-weight: 600;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .signup-container button:hover {
+        background-color: #489c32;
+        color: rgb(0, 0, 0);
+    }
+
+    .signup-container p {
+        font-size: 0.95rem;
+        margin-top: 1rem;
+        color: #000000;
+    }
+</style>
+
+<div class="signup-container">
+    <h2>Sign Up</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Create Account</button>
+    </form>
+
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

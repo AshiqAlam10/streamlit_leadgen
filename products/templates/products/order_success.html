@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Order Successful{% endblock %}
+
+{% block content %}
+<style>
+    .order-success {
+        background-color: #bb8484;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        max-width: 600px;
+        margin: 50px auto;
+        text-align: center;
+        font-family: 'Segoe UI', sans-serif;
+        color: #2d2d2d;
+    }
+
+    .order-success h2 {
+        color: #000000;
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+    }
+
+    .order-success p {
+        font-size: 1.2rem;
+        margin: 10px 0;
+    }
+
+    .order-success a {
+        display: inline-block;
+        margin-top: 30px;
+        padding: 12px 24px;
+        background-color: #f3e524;
+        color: #2d2d2d;
+        font-weight: bold;
+        border: none;
+        border-radius: 30px;
+        text-decoration: none;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    .order-success a:hover {
+        background-color: #d3abab;
+        color: white;
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="order-success">
+    <h2>🎉 Thank you for your order!</h2>
+    <p><strong>Order ID:</strong> {{ order.id }}</p>
+    <p><strong>Placed on:</strong> {{ order.created_at }}</p>
+    <a href="{% url 'product_list' %}">← Back to Shop</a>
+</div>
+{% endblock %}

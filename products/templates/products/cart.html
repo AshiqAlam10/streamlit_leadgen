@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 2rem auto; padding: 1rem;">
+    <h2 style="text-align: center; color: #06171b; font-size: 2rem; margin-bottom: 2rem;">
+        Your Shopping Cart
+    </h2>
+
+    {% if cart_items %}
+        {% for item in cart_items %}
+        <form method="POST" action="{% url 'view_cart' %}" class="cart-update-form" style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #aecfa5;
+            border: 1px solid #000000;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        ">
+            {% csrf_token %}
+
+            <div>
+                <strong style="font-size: 1.1rem; color: #2d3436;">{{ item.product.name }}</strong><br>
+                <span style="color: #000c0a;">Subtotal: Rs. {{ item.subtotal }}</span>
+            </div>
+
+            <div style="text-align: right;">
+                <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="0" class="auto-submit" style="
+                    width: 60px;
+                    padding: 6px;
+                    margin-right: 10px;
+                    border: 1px solid #000000;
+                    border-radius: 18px;
+                    text-align: center;
+                ">
+                <button type="submit" style="display: none;"></button>
+
+                <!-- ❌ Remove Button -->
+                <a href="{% url 'remove_from_cart' item.product.id %}" style="
+                    background: #d63031;
+                    color: white;
+                    padding: 6px 12px;
+                    border-radius: 20px;
+                    text-decoration: none;
+                    font-size: 0.85rem;
+                    font-weight: 600;
+                    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+                    transition: all 0.2s ease;
+                " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    ❌ Remove
+                </a>
+            </div>
+        </form>
+        {% endfor %}
+
+        <div style="
+            text-align: right;
+            margin-top: 2rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2d3436;
+        ">
+            Total: Rs. {{ total }}
+        </div>
+        <div style="text-align: center; margin-top: 1rem;">
+            <a href="{% url 'discard_cart' %}" style="
+                background: #701010;
+                color: white;
+                padding: 0.6rem 1rem;
+                border-radius: 30px;
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 0.95rem;
+                margin-top: 1rem;
+                display: inline-block;
+                transition: all 0.3s ease;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                🗑️ Discard Cart
+            </a>
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{% url 'checkout' %}" style="
+                background: linear-gradient(135deg, #09582a, #5e450f);
+                color: white;
+                padding: 0.75rem 2rem;
+                border-radius: 30px;
+                text-decoration: none;
+                font-size: 1rem;
+                font-weight: 600;
+                transition: all 0.3s ease;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                ✅ Proceed to Checkout
+            </a>
+        </div>
+    {% else %}
+        <div style="
+            text-align: center;
+            padding: 3rem;
+            color: #636e72;
+            font-size: 1.1rem;
+            background-color: #f1f2f6;
+            border-radius: 10px;
+        ">
+            <p>Your cart is currently empty.</p>
+            <a href="{% url 'product_list' %}" style="
+                color: #0984e3;
+                text-decoration: none;
+                font-weight: 500;
+            ">← Go back to products</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    document.querySelectorAll('.auto-submit').forEach(input => {
+        input.addEventListener('change', function () {
+            this.closest('form').submit();
+        });
+    });
+</script>
+{% endblock %}

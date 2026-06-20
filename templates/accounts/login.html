@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<style>
+    .login-container {
+        max-width: 450px;
+        margin: 4rem auto;
+        padding: 2.5rem;
+        background: linear-gradient(135deg, #fff8dc, #ffe5b4);
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    .login-container h2 {
+        margin-bottom: 1.5rem;
+        color: #771919;
+        font-size: 2rem;
+    }
+
+    .login-container form {
+        color: #000;
+        text-align: left;
+    }
+
+    .login-container input {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 1rem;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 1rem;
+    }
+
+    .login-container button {
+        width: 100%;
+        padding: 10px;
+        background-color: #f5c518;
+        border: none;
+        color: #000;
+        font-weight: 600;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .login-container button:hover {
+        background-color: #7b8b1c;
+        color: #000000;
+    }
+
+    .login-container p {
+        margin-top: 1.5rem;
+        font-size: 0.95rem;
+    }
+
+    .login-container a {
+        color: #771919;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .login-container a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="login-container">
+    <h2>🔐 Login</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Login</button>
+    </form>
+
+    <p>Don't have an account? <a href="{% url 'signup' %}">Sign up here</a>.</p>
+</div>
+{% endblock %}

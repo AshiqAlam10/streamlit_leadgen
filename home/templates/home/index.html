@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Homepage - Ashiq Store{% endblock %}
+
+{% block content %}
+
+<!-- Full Width Banner -->
+<div class="full-banner-wrapper">
+    <div class="full-banner">
+        <img src="{% static 'images/banner.jpg' %}" alt="Ashiq Store Banner">
+    </div>
+</div>
+
+ <!-- Hero Section -->
+<!-- <div class="home-hero">
+    <h1>Welcome to <span>Ashiq Store</span></h1>
+    <p>Your favorite place to shop amazing products at great prices.</p>
+    <a href="{% url 'product_list' %}">🛒 Browse Products</a>
+</div>  -->
+
+                                <!-- Carousel -->
+                                <!-- Carousel -->
+<div id="carouselExampleIndicators" class="carousel slide carousel-container" data-ride="carousel">
+  <!-- Indicators (dots) -->
+  <ol class="carousel-indicators">
+    <li data-target="#carouselExampleIndicators" data-slide-to="0" class="active"></li>
+    <li data-target="#carouselExampleIndicators" data-slide-to="1"></li>
+    <li data-target="#carouselExampleIndicators" data-slide-to="2"></li>
+  </ol>
+
+  <!-- Slides -->
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+    <img class="d-block w-100" src="{% static 'images/slide1.jpg' %}" alt="Slide 1">
+    <div class="carousel-caption center-caption">
+        <h1>Welcome to <span class="highlight">Ashiq Store</span></h1>
+        <p>Explore our amazing collection now!</p>
+        <a href="{% url 'product_list' %}" class="btn btn-warning">Shop Now</a>
+    </div>
+    </div>
+
+    <div class="carousel-item">
+      <img class="d-block w-100" src="{% static 'images/slide2.jpg' %}" alt="Slide 2">
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" src="{% static 'images/slide3.jpg' %}" alt="Slide 3">
+    </div>
+  </div>
+
+  <!-- Arrows -->
+  <a class="carousel-control-prev" href="#carouselExampleIndicators" role="button" data-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="sr-only">Previous</span>
+  </a>
+  <a class="carousel-control-next" href="#carouselExampleIndicators" role="button" data-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="sr-only">Next</span>
+  </a>
+</div>
+
+                        <!-- Stats section  -->
+<section class="stats-section">
+    <div class="stats-grid">
+        <div class="stat-item">
+            <span class="stat-number" data-target="10000">0</span>
+            <span class="stat-label">Happy Customers</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number" data-target="500">0</span>
+            <span class="stat-label">Products</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number" data-target="99" data-suffix="%">0</span>
+            <span class="stat-label">Satisfaction Rate</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number" data-target="24" data-suffix="/7">0</span>
+            <span class="stat-label">Support</span>
+        </div>
+    </div>
+</section>
+
+
+
+
+                            <!-- Trusted Clients Section -->
+<section class="clients-section">
+    <h2 class="section-title">Trusted by Leading Brands</h2>
+
+    <div class="clients-carousel">
+        <div class="logos-track">
+            <!-- Repeated twice for seamless loop -->
+            {% for i in "12" %}
+                <div class="client-logo">
+                    <img src="{% static 'images/client1.png' %}" alt="Client 1">
+                </div>
+                <div class="client-logo">
+                    <img src="{% static 'images/client2.png' %}" alt="Client 2">
+                </div>
+                <div class="client-logo">
+                    <img src="{% static 'images/client3.png' %}" alt="Client 3">
+                </div>
+                <div class="client-logo">
+                    <img src="{% static 'images/client4.png' %}" alt="Client 4">
+                </div>
+                <div class="client-logo">
+                    <img src="{% static 'images/client5.png' %}" alt="Client 5">
+                </div>
+                <div class="client-logo">
+                    <img src="{% static 'images/client6.png' %}" alt="Client 6">
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+                                <!-- Features Section -->
+<section class="features-section">
+    <h2 class="section-title">Why Choose Ashiq Store?</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🚚</div>
+            <h3 class="feature-title">Free Shipping</h3>
+            <p class="feature-description">Free delivery on orders over Rs 2000. Fast and reliable shipping nationwide.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💳</div>
+            <h3 class="feature-title">Secure Payment</h3>
+            <p class="feature-description">100% secure payment gateway with multiple payment options available.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔄</div>
+            <h3 class="feature-title">Easy Returns</h3>
+            <p class="feature-description">30-day return policy with no questions asked. Your satisfaction is guaranteed.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🏆</div>
+            <h3 class="feature-title">Quality Products</h3>
+            <p class="feature-description">Carefully curated products from trusted suppliers with quality guarantee.</p>
+        </div>
+    </div>
+</section>
+
+                                <!-- Featured Products -->
+<section class="products-section">
+    <h2 class="section-title">Featured Products</h2>
+    <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+            {% else %}
+            <div class="product-image">📦</div>
+            {% endif %}
+            <div class="product-info">
+                <h3 class="product-title">{{ product.name }}</h3>
+                <p class="product-price">Rs {{ product.price }}</p>
+                {% if product.description %}
+                <p class="product-description">{{ product.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: #666;">
+            <p>No products available at the moment. Check back soon!</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if products %}
+    <a href="{% url 'product_list' %}" class="view-all-btn">View All Products →</a>
+    {% endif %}
+</section>
+
+                        <!-- Testimonials Section -->
+<section class="testimonials-section">
+    <h2 class="section-title">What Our Customers Say</h2>
+    <div class="testimonials-grid">
+        <div class="testimonial-card">
+            <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+            <p class="testimonial-text">"Amazing quality products and excellent customer service. I've been shopping here for years and never been disappointed!"</p>
+            <p class="testimonial-author">- Sarah Ahmed</p>
+        </div>
+        <div class="testimonial-card">
+            <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+            <p class="testimonial-text">"Fast delivery and great prices. The return process was so easy when I needed to exchange an item."</p>
+            <p class="testimonial-author">- Muhammad Ali</p>
+        </div>
+        <div class="testimonial-card">
+            <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+            <p class="testimonial-text">"Best online shopping experience in Pakistan. Highly recommend Ashiq Store to everyone!"</p>
+            <p class="testimonial-author">- Fatima Khan</p>
+        </div>
+    </div>
+</section>
+
+                        <!-- Newsletter Section -->
+<section class="newsletter-section">
+    <h2 class="section-title" style="color: rgb(8, 0, 0);">Stay Updated</h2>
+    <p>Subscribe to our newsletter for exclusive deals and latest product updates.</p>
+    <form class="newsletter-form" id="newsletterForm">
+        <input type="email" class="newsletter-input" placeholder="Enter your email" required>
+        <button type="submit" class="newsletter-btn">Subscribe</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 3rem auto; padding: 2rem; background-color: #8fc7a4; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; color: #2d3436; margin-bottom: 2rem;">✅ Checkout</h2>
+
+    <form method="post" style="display: flex; flex-direction: column;">
+        {% csrf_token %}
+
+        <label for="name" style="margin-bottom: 0.5rem; font-weight: 600; color: #2d3436;">👤 Full Name</label>
+        <input type="text" id="name" name="name" required style="
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        ">
+
+        <label for="address" style="margin-bottom: 0.5rem; font-weight: 600; color: #2d3436;">🏠 Delivery Address</label>
+        <textarea id="address" name="address" rows="4" required style="
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+            resize: vertical;
+        "></textarea>
+
+        <button type="submit" style="
+            background-color: #2b470a;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            Place Order
+        </button>
+    </form>
+</div>
+{% endblock %}

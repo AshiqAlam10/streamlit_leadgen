@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Ecommerce Store{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+
+    <!-- Google Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Your Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="logo">ASHIQ<span style="color:#ffdf00"> STORE</span></div>
+        <form class="search-box" method="GET" action="{% url 'product_list' %}">
+            <input type="text" name="q" placeholder="Search for items..." value="{{ request.GET.q|default_if_none:'' }}">
+            <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="{% url 'product_list' %}">Shop</a>
+            <a href="/about/">About</a>
+            <a href="/contact/">Contact</a>
+            {% if user.is_authenticated %}
+                <span style="color:#ffdf00; margin-right: 10px;">Hello, {{ user.username }}</span>
+                <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background:none;border:none;color:#ffdf00;cursor:pointer;">Logout</button>
+                </form>
+            {% endif %}
+            <a href="/admin/"><i class="fas fa-user-circle"></i> Login Admin</a>
+        </nav>
+    </header>
+
+    <!-- Page Content -->
+    <main>
+        {% if messages %}
+        <div style="padding: 10px; margin: 10px 0;">
+            {% for message in messages %}
+            <p style="color: red; font-weight: bold;">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        &copy; {{ now|date:"Y" }} Ashiq Store. All rights reserved.
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
