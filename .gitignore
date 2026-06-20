@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Streamlit cache
+.streamlit/secrets.toml
+
+# Logs
+*.log
+activity_log.txt
+
+# Session files
+sessions/
+
+# Generated receipts
+receipts/
+
+# OTP storage
+otp_storage/
+
+# Barcodes (if generated dynamically)
+barcodes/
+
+# Database backups
+backup_file.sql
+
+# Temporary files
+*.tmp
+*.temp
+
+# OS files
+Thumbs.db
+.DS_Store
+
+credentials

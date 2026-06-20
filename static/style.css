@@ -1,0 +1,709 @@
+/* =====================================================================
+   ALIF ERP — "Slate & Brass" Theme
+   A disciplined slate neutral system with a single warm brass accent.
+   Everything is driven by design tokens (CSS variables) defined once in
+   :root and re-mapped for dark mode, so colors stay consistent and are
+   trivial to retune later.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ---------------------------------------------------------------------
+   DESIGN TOKENS  (LIGHT)
+   --------------------------------------------------------------------- */
+:root {
+   /* Surfaces — bright Material light */
+   --bg:            #f3f4f7;   /* page background            */
+   --surface:       #ffffff;   /* cards, inputs, tables      */
+   --surface-2:     #f8f9fb;   /* subtle alternate surface   */
+   --surface-3:     #eef0f4;   /* table zebra / hover        */
+
+   /* Text */
+   --text:          #32323e;   /* primary text (Material ~84% black) */
+   --text-muted:    #7a7a8c;   /* secondary text, captions   */
+   --text-on-dark:  #ffffff;   /* text on violet chrome      */
+
+   /* Lines */
+   --border:        #e9eaf0;   /* hairline borders           */
+   --border-strong: #d8dae2;
+
+   /* Brand violet — Odoo-style chrome (banner, sidebar, default buttons) */
+   --brand:         #645fa3;
+   --brand-2:       #736eb2;
+   --brand-3:       #564f93;
+
+   /* Teal accent — primary actions, focus, active states, links */
+   --accent:        #00a79d;   /* indicators, focus, active     */
+   --accent-strong: #00938a;   /* primary button fill           */
+   --accent-text:   #00837b;   /* links / accent text (AA safe) */
+   --accent-soft:   rgba(0, 167, 157, 0.12);
+
+   /* Table header — light Material style (NOT the violet chrome) */
+   --thead-bg:      #f5f6fa;
+   --thead-text:    #6f6f82;
+
+   /* Semantic */
+   --success:       #2e9e5b;
+   --danger:        #e04b4b;
+   --warning:       #e0962a;
+   --info:          #4a7fd0;
+
+   /* Shape & depth */
+   --radius-sm: 8px;
+   --radius:    12px;
+   --radius-lg: 16px;
+   --shadow-sm: 0 1px 2px rgba(40, 40, 70, 0.06);
+   --shadow:    0 3px 12px rgba(40, 40, 70, 0.08);
+   --shadow-lg: 0 12px 30px rgba(40, 40, 70, 0.13);
+
+   --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ---------------------------------------------------------------------
+   DESIGN TOKENS  (DARK)  — same names, remapped values
+   Triggered by the user's OS/browser theme, matching how Streamlit
+   switches its own theme.
+   --------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+   :root {
+      --bg:            #0b1220;
+      --surface:       #141d2e;
+      --surface-2:     #0f1726;
+      --surface-3:     #1b2638;
+
+      --text:          #e8eef7;
+      --text-muted:    #93a1b5;
+      --text-on-dark:  #e9eef6;
+
+      --border:        #233149;
+      --border-strong: #324461;
+
+      --brand:         #0f1726;
+      --brand-2:       #16213a;
+      --brand-3:       #1e2c47;
+
+      --accent:        #d6a23a;
+      --accent-strong: #c8902a;
+      --accent-text:   #e2b450;
+      --accent-soft:   rgba(214, 162, 58, 0.14);
+
+      /* Table header — unchanged dark slate header */
+      --thead-bg:      #0f1726;
+      --thead-text:    #eef2f8;
+
+      --success:       #34c77e;
+      --danger:        #f06a6a;
+      --warning:       #e3a23a;
+      --info:          #5b9af5;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow:    0 6px 18px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+   }
+}
+
+/* ---------------------------------------------------------------------
+   GLOBAL / APP SHELL
+   --------------------------------------------------------------------- */
+.stApp,
+[data-testid="stAppViewContainer"] {
+   background: var(--bg) !important;
+   color: var(--text) !important;
+   font-family: var(--font) !important;
+   font-weight: 400 !important;
+   -webkit-font-smoothing: antialiased;
+}
+
+/* Comfortable content rhythm */
+[data-testid="stMainBlockContainer"],
+.block-container {
+   padding-top: 2.2rem !important;
+   padding-bottom: 4rem !important;
+}
+
+/* Top toolbar (Deploy / menu) — let it blend into the page */
+[data-testid="stHeader"] {
+   background: transparent !important;
+   box-shadow: none !important;
+}
+
+/* Generic text Streamlit renders inherits the theme text color */
+.stMarkdown, .stText, p, span, li, label, .stCaption,
+[data-testid="stMarkdownContainer"] {
+   color: var(--text);
+}
+.stCaption, [data-testid="stCaptionContainer"] {
+   color: var(--text-muted) !important;
+}
+
+/* ---------------------------------------------------------------------
+   TYPOGRAPHY / HEADINGS
+   h1  = main page title  (refined slate banner)
+   h2  = section header   (typographic + brass marker)
+   h3  = sub-section      (quiet, bold)
+   --------------------------------------------------------------------- */
+h1, [data-testid="stHeading"] h1 {
+   background: linear-gradient(180deg, var(--brand-2), var(--brand)) !important;
+   color: #ffffff !important;
+   font-size: 1.9rem !important;
+   font-weight: 700 !important;
+   letter-spacing: -0.01em !important;
+   padding: 20px 26px !important;
+   border-radius: var(--radius) !important;
+   border-bottom: 3px solid var(--accent) !important;
+   text-align: center !important;
+   margin: 0 0 26px 0 !important;
+   box-shadow: var(--shadow) !important;
+}
+
+h2 {
+   background: transparent !important;
+   color: var(--text) !important;
+   font-size: 1.3rem !important;
+   font-weight: 700 !important;
+   letter-spacing: -0.01em !important;
+   padding: 4px 0 10px 14px !important;
+   margin: 26px 0 16px 0 !important;
+   border: none !important;
+   border-left: 4px solid var(--accent) !important;
+   border-radius: 0 !important;
+   box-shadow: none !important;
+   text-align: left !important;
+}
+
+h3 {
+   color: var(--text) !important;
+   font-size: 1.08rem !important;
+   font-weight: 600 !important;
+   letter-spacing: -0.005em !important;
+   margin: 18px 0 10px 0 !important;
+}
+
+/* Legacy custom heading classes kept harmless & on-theme */
+.stTitle {
+   background: linear-gradient(180deg, var(--brand-2), var(--brand)) !important;
+   color: #fff !important;
+   text-align: center;
+   font-size: 1.9rem !important;
+   font-weight: 700 !important;
+   padding: 20px !important;
+   border-radius: var(--radius) !important;
+   border-bottom: 3px solid var(--accent) !important;
+   box-shadow: var(--shadow) !important;
+   margin-bottom: 26px !important;
+}
+.stHeader {
+   background: var(--brand-3) !important;
+   color: #fff !important;
+   padding: 14px !important;
+   font-size: 1.3rem !important;
+   font-weight: 600 !important;
+   margin-bottom: 18px !important;
+   border-radius: var(--radius-sm) !important;
+   text-align: center !important;
+   letter-spacing: 0.04em !important;
+   box-shadow: var(--shadow-sm) !important;
+}
+.section-header {
+   background: linear-gradient(180deg, var(--brand-2), var(--brand)) !important;
+   color: #fff !important;
+   padding: 12px 16px !important;
+   font-size: 1.15rem !important;
+   border-radius: var(--radius-sm) !important;
+   margin-bottom: 18px !important;
+   text-align: center !important;
+   box-shadow: var(--shadow-sm) !important;
+}
+
+/* ---------------------------------------------------------------------
+   TABS  (Login / Start Free Trial, etc.)
+   --------------------------------------------------------------------- */
+[data-baseweb="tab-list"] {
+   gap: 4px !important;
+   background: var(--surface-2) !important;
+   padding: 5px !important;
+   border-radius: var(--radius-sm) !important;
+   border: 1px solid var(--border) !important;
+   width: fit-content;
+}
+[data-baseweb="tab"] {
+   background: transparent !important;
+   color: var(--text-muted) !important;
+   font-weight: 600 !important;
+   border-radius: 7px !important;
+   padding: 8px 18px !important;
+   transition: all 0.18s ease !important;
+}
+[data-baseweb="tab"]:hover {
+   color: var(--text) !important;
+   background: var(--surface-3) !important;
+}
+[data-baseweb="tab"][aria-selected="true"] {
+   color: var(--accent-text) !important;
+   background: var(--surface) !important;
+   box-shadow: var(--shadow-sm) !important;
+}
+/* Recolor / hide the default sliding underline — the pill state is enough */
+[data-baseweb="tab-highlight"],
+[data-baseweb="tab-border"] {
+   background-color: transparent !important;
+}
+
+/* ---------------------------------------------------------------------
+   BUTTONS
+   Default  = refined slate (premium workhorse)
+   Primary  = brass (key actions)
+   --------------------------------------------------------------------- */
+.stButton > button,
+.stDownloadButton > button,
+.stFormSubmitButton > button {
+   background: var(--brand) !important;
+   color: #f3f5f9 !important;
+   font-weight: 600 !important;
+   font-size: 0.92rem !important;
+   letter-spacing: 0.01em !important;
+   border: 1px solid rgba(255, 255, 255, 0.06) !important;
+   border-radius: var(--radius-sm) !important;
+   padding: 9px 18px !important;
+   box-shadow: var(--shadow-sm) !important;
+   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
+}
+.stButton > button:hover,
+.stDownloadButton > button:hover,
+.stFormSubmitButton > button:hover {
+   background: var(--brand-3) !important;
+   transform: translateY(-1px) !important;
+   box-shadow: var(--shadow) !important;
+}
+.stButton > button:active,
+.stDownloadButton > button:active {
+   transform: translateY(0) !important;
+}
+.stButton > button:focus-visible,
+.stDownloadButton > button:focus-visible {
+   outline: none !important;
+   box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm) !important;
+}
+
+/* Primary-typed buttons → brass */
+.stButton > button[kind="primary"],
+.stButton > button[data-testid="stBaseButton-primary"],
+.stFormSubmitButton > button[kind="primary"] {
+   background: linear-gradient(180deg, var(--accent), var(--accent-strong)) !important;
+   color: #fff !important;
+   border: none !important;
+}
+.stButton > button[kind="primary"]:hover {
+   filter: brightness(1.06) !important;
+   transform: translateY(-1px) !important;
+   box-shadow: var(--shadow) !important;
+}
+
+/* Disabled buttons */
+.stButton > button:disabled,
+.stButton > button[disabled] {
+   background: var(--surface-3) !important;
+   color: var(--text-muted) !important;
+   border: 1px solid var(--border) !important;
+   box-shadow: none !important;
+   transform: none !important;
+   cursor: not-allowed !important;
+}
+
+/* Legacy special CTA class → brass */
+.checkout-btn {
+   background: linear-gradient(180deg, var(--accent), var(--accent-strong)) !important;
+   color: #fff !important;
+   font-weight: 700 !important;
+   font-size: 1.05rem !important;
+   padding: 13px !important;
+   border-radius: var(--radius-sm) !important;
+   margin: 24px auto !important;
+   text-align: center !important;
+   cursor: pointer !important;
+   width: 60% !important;
+   box-shadow: var(--shadow) !important;
+   transition: all 0.18s ease !important;
+}
+.checkout-btn:hover { filter: brightness(1.06); transform: translateY(-2px); }
+
+/* ---------------------------------------------------------------------
+   INPUTS — text / number / textarea / select
+   Themed surfaces in both light & dark for a cohesive look.
+   --------------------------------------------------------------------- */
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea,
+.search-box input {
+   background-color: var(--surface) !important;
+   color: var(--text) !important;
+   font-size: 0.95rem !important;
+}
+
+.stTextInput [data-baseweb="input"],
+.stNumberInput [data-baseweb="input"],
+.stTextArea [data-baseweb="textarea"] {
+   background-color: var(--surface) !important;
+   border: 1px solid var(--border-strong) !important;
+   border-radius: var(--radius-sm) !important;
+   box-shadow: var(--shadow-sm) !important;
+   transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.stTextInput [data-baseweb="input"]:focus-within,
+.stNumberInput [data-baseweb="input"]:focus-within,
+.stTextArea [data-baseweb="textarea"]:focus-within {
+   border-color: var(--accent) !important;
+   box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+/* Placeholders — explicit so they never inherit an invisible theme value */
+.stTextInput input::placeholder,
+.stNumberInput input::placeholder,
+.stTextArea textarea::placeholder,
+.search-box input::placeholder {
+   color: var(--text-muted) !important;
+   opacity: 1 !important;
+}
+
+/* Number-input +/- steppers */
+.stNumberInput button {
+   background: var(--surface-2) !important;
+   color: var(--text) !important;
+   border-left: 1px solid var(--border) !important;
+}
+.stNumberInput button:hover { background: var(--surface-3) !important; }
+
+/* Selectbox (baseweb select) */
+.stSelectbox [data-baseweb="select"] > div {
+   background-color: var(--surface) !important;
+   border: 1px solid var(--border-strong) !important;
+   border-radius: var(--radius-sm) !important;
+   color: var(--text) !important;
+   box-shadow: var(--shadow-sm) !important;
+}
+.stSelectbox [data-baseweb="select"] > div:focus-within {
+   border-color: var(--accent) !important;
+   box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+.stSelectbox [data-baseweb="select"] * { color: var(--text) !important; }
+
+/* Dropdown popover menu (rendered at body level) */
+[data-baseweb="popover"] [role="listbox"],
+[data-baseweb="menu"] {
+   background: var(--surface) !important;
+   border: 1px solid var(--border) !important;
+   border-radius: var(--radius-sm) !important;
+   box-shadow: var(--shadow-lg) !important;
+}
+[role="option"] { color: var(--text) !important; }
+[role="option"]:hover,
+[role="option"][aria-selected="true"] {
+   background: var(--accent-soft) !important;
+   color: var(--accent-text) !important;
+}
+
+/* Widget labels */
+[data-testid="stWidgetLabel"] label,
+.stTextInput label, .stNumberInput label, .stSelectbox label,
+.stTextArea label, .stCheckbox label, .stRadio label,
+.stFileUploader label {
+   color: var(--text) !important;
+   font-weight: 600 !important;
+   font-size: 0.9rem !important;
+}
+
+/* Radio & checkbox accent */
+.stRadio [data-baseweb="radio"] [aria-checked="true"] div,
+.stCheckbox [data-baseweb="checkbox"] [aria-checked="true"] {
+   background-color: var(--accent) !important;
+   border-color: var(--accent) !important;
+}
+
+/* Form container cleanup */
+[data-testid="stForm"] {
+   border: 1px solid var(--border) !important;
+   border-radius: var(--radius) !important;
+   background: var(--surface) !important;
+   padding: 22px !important;
+   box-shadow: var(--shadow-sm) !important;
+}
+
+/* ---------------------------------------------------------------------
+   TABLES
+   --------------------------------------------------------------------- */
+[data-testid="stTable"] table,
+.stTable, .product-table, .cart-table {
+   width: 100% !important;
+   border-collapse: separate !important;
+   border-spacing: 0 !important;
+   font-size: 0.9rem !important;
+   background: var(--surface) !important;
+   border: 1px solid var(--border) !important;
+   border-radius: var(--radius) !important;
+   overflow: hidden !important;
+   box-shadow: var(--shadow-sm) !important;
+   margin: 18px 0 !important;
+}
+
+[data-testid="stTable"] thead th,
+.stTable th, .product-table th, .cart-table th {
+   background: var(--thead-bg) !important;
+   color: var(--thead-text) !important;
+   padding: 13px 14px !important;
+   font-size: 0.78rem !important;
+   font-weight: 700 !important;
+   letter-spacing: 0.06em !important;
+   text-transform: uppercase !important;
+   text-align: left !important;
+   border: none !important;
+   border-bottom: 2px solid var(--border-strong) !important;
+}
+
+[data-testid="stTable"] tbody td,
+.stTable td, .product-table td, .cart-table td {
+   padding: 12px 14px !important;
+   color: var(--text) !important;
+   border: none !important;
+   border-bottom: 1px solid var(--border) !important;
+   background: var(--surface) !important;
+}
+
+[data-testid="stTable"] tbody tr:nth-child(even) td,
+.stTable tr:nth-child(even), .product-table tr:nth-child(even), .cart-table tr:nth-child(even) {
+   background: var(--surface-2) !important;
+}
+
+[data-testid="stTable"] tbody tr:hover td,
+.stTable tr:hover, .product-table tr:hover, .cart-table tr:hover {
+   background: var(--accent-soft) !important;
+   transition: background 0.15s ease !important;
+}
+
+/* Index column muted */
+[data-testid="stTable"] tbody th {
+   background: var(--surface-2) !important;
+   color: var(--text-muted) !important;
+   font-weight: 500 !important;
+   border-bottom: 1px solid var(--border) !important;
+}
+
+/* Interactive dataframe grid */
+[data-testid="stDataFrame"] {
+   border: 1px solid var(--border) !important;
+   border-radius: var(--radius) !important;
+   overflow: hidden !important;
+}
+
+/* ---------------------------------------------------------------------
+   CARDS & PANELS
+   Kept light in BOTH themes (they hold hardcoded dark/colored inline
+   text), reading as elevated panels over the dark page.
+   --------------------------------------------------------------------- */
+.card {
+   background: #ffffff !important;
+   color: #131a26 !important;
+   padding: 20px !important;
+   border-radius: var(--radius) !important;
+   border: 1px solid var(--border) !important;
+   box-shadow: var(--shadow-sm) !important;
+   text-align: left !important;
+   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+.card:hover {
+   transform: translateY(-3px) !important;
+   border-color: var(--accent) !important;
+   box-shadow: var(--shadow-lg) !important;
+   cursor: pointer !important;
+}
+
+.dashboard-card,
+.module-container,
+.user-management {
+   background: #ffffff !important;
+   color: #131a26 !important;
+   border: 1px solid var(--border) !important;
+   border-radius: var(--radius) !important;
+   box-shadow: var(--shadow-sm) !important;
+   padding: 20px !important;
+   margin-bottom: 20px !important;
+   transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.dashboard-card:hover,
+.module-container:hover {
+   transform: translateY(-2px) !important;
+   box-shadow: var(--shadow) !important;
+}
+
+/* st.metric, in case it's used */
+[data-testid="stMetric"] {
+   background: var(--surface) !important;
+   border: 1px solid var(--border) !important;
+   border-radius: var(--radius) !important;
+   padding: 16px 18px !important;
+   box-shadow: var(--shadow-sm) !important;
+}
+[data-testid="stMetricValue"] { color: var(--text) !important; }
+[data-testid="stMetricLabel"] { color: var(--text-muted) !important; }
+
+/* ---------------------------------------------------------------------
+   ALERTS  (success / error / warning / info)
+   --------------------------------------------------------------------- */
+[data-testid="stAlert"],
+.stAlert {
+   border-radius: var(--radius-sm) !important;
+   border: 1px solid var(--border) !important;
+   box-shadow: var(--shadow-sm) !important;
+}
+[data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
+   font-weight: 500 !important;
+}
+
+/* ---------------------------------------------------------------------
+   FILE UPLOADER
+   --------------------------------------------------------------------- */
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploaderDropzone"] {
+   background: var(--surface-2) !important;
+   border: 1.5px dashed var(--border-strong) !important;
+   border-radius: var(--radius) !important;
+   color: var(--text-muted) !important;
+   transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+[data-testid="stFileUploaderDropzone"]:hover {
+   border-color: var(--accent) !important;
+   background: var(--accent-soft) !important;
+}
+
+/* ---------------------------------------------------------------------
+   DIVIDERS
+   --------------------------------------------------------------------- */
+hr, [data-testid="stDivider"] hr {
+   border: none !important;
+   border-top: 1px solid var(--border) !important;
+   margin: 22px 0 !important;
+}
+.divider {
+   color: var(--text-muted) !important;
+   font-weight: 600 !important;
+   font-size: 0.85rem !important;
+   text-align: center !important;
+   margin-top: 26px !important;
+}
+
+/* ---------------------------------------------------------------------
+   IMAGES
+   --------------------------------------------------------------------- */
+[data-testid="stImage"] img {
+   border-radius: var(--radius-sm) !important;
+   box-shadow: var(--shadow-sm) !important;
+}
+
+/* ---------------------------------------------------------------------
+   SIDEBAR  — slate nav rail, brass-accented nav items
+   Always dark surface, so all text stays light in both themes.
+   --------------------------------------------------------------------- */
+section[data-testid="stSidebar"] {
+   background: linear-gradient(180deg, var(--brand-2), var(--brand)) !important;
+   border-right: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+section[data-testid="stSidebar"] * {
+   color: var(--text-on-dark) !important;
+}
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
+   background: transparent !important;
+   border: none !important;
+   box-shadow: none !important;
+   padding: 4px 0 !important;
+   text-align: left !important;
+   color: #ffffff !important;
+}
+
+/* Sidebar nav buttons → ghost nav items */
+section[data-testid="stSidebar"] .stButton > button {
+   background: transparent !important;
+   color: var(--text-on-dark) !important;
+   text-align: left !important;
+   justify-content: flex-start !important;
+   font-weight: 500 !important;
+   border: none !important;
+   border-left: 3px solid transparent !important;
+   border-radius: 8px !important;
+   padding: 10px 14px !important;
+   box-shadow: none !important;
+   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+}
+section[data-testid="stSidebar"] .stButton > button:hover {
+   background: rgba(255, 255, 255, 0.06) !important;
+   border-left: 3px solid var(--accent) !important;
+   color: #ffffff !important;
+   transform: none !important;
+}
+
+/* Sidebar selectbox on dark surface */
+section[data-testid="stSidebar"] .stSelectbox [data-baseweb="select"] > div {
+   background: rgba(255, 255, 255, 0.06) !important;
+   border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+section[data-testid="stSidebar"] .stSelectbox [data-baseweb="select"] * {
+   color: var(--text-on-dark) !important;
+}
+
+/* ---------------------------------------------------------------------
+   SEARCH BOX (legacy helper class)
+   --------------------------------------------------------------------- */
+.search-box input {
+   border: 1px solid var(--border-strong) !important;
+   border-radius: var(--radius-sm) !important;
+   padding: 9px 12px !important;
+   font-size: 0.95rem !important;
+   width: 100% !important;
+   background: var(--surface) !important;
+   color: var(--text) !important;
+   box-shadow: var(--shadow-sm) !important;
+}
+.search-box input:focus {
+   border-color: var(--accent) !important;
+   box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+/* ---------------------------------------------------------------------
+   NAVIGATION LINKS (legacy helper class)
+   --------------------------------------------------------------------- */
+.navigation-link {
+   color: var(--accent-text) !important;
+   text-decoration: none !important;
+   font-weight: 500 !important;
+   padding: 5px 10px !important;
+   border-radius: 6px !important;
+   transition: all 0.15s ease !important;
+}
+.navigation-link:hover {
+   background: var(--accent-soft) !important;
+   color: var(--accent-text) !important;
+}
+
+/* ---------------------------------------------------------------------
+   MISC POLISH
+   --------------------------------------------------------------------- */
+/* Scrollable tables on small screens */
+.stTable, .product-table, .cart-table { overflow-x: auto; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+   * { transition: none !important; animation: none !important; }
+}
+
+/* ---------------------------------------------------------------------
+   DARK-MODE STRUCTURAL OVERRIDES
+   Keep the dark theme byte-for-byte as it was. The light theme moved to
+   an Odoo-Material violet sidebar; here we restore the original slate
+   rail for dark mode so nothing about dark changes.
+   --------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+   section[data-testid="stSidebar"] {
+      background: linear-gradient(180deg, #161e2c, #0e141f) !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+   }
+}
